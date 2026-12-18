@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buket Full Bunga Lili Stargazer - i love you lily</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #020204;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .floating-title {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: #ffeaf2;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: clamp(19px, 2.8vw, 26px);
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 18px rgba(255, 36, 132, 0.85), 0 2px 6px rgba(0,0,0,0.95);
+      pointer-events: none;
+      z-index: 9;
+    }
+    .bottom-note {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(760px, 90vw);
+      max-height: 22vh;
+      overflow-y: auto;
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: #ffd9e8;
+      font-size: 11px;
+      line-height: 1.48;
+      text-align: center;
+      white-space: pre-line;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.98);
+      z-index: 9;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 133, 184, 0.25) transparent;
+    }
+    .bottom-note::-webkit-scrollbar { width: 4px; }
+    .bottom-note::-webkit-scrollbar-thumb {
+      background: rgba(255, 133, 184, 0.25);
+      border-radius: 999px;
+    }
+    .controls {
+      position: fixed;
+      left: 16px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+    button {
+      background: rgba(20, 10, 18, 0.84);
+      color: #ffd6e6;
+      border: 1px solid rgba(255, 70, 145, 0.45);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    button:hover {
+      background: rgba(130, 16, 56, 0.92);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="https://xenacious-green-hjkfy9fw.edgeone.dev/" loop preload="auto"></audio>
+
+  <div class="floating-title">I Love You</div>
+  <div class="bottom-note" id="noteBox"></div>
+
+  <div class="controls">
+    <button id="musicBtn">Musik: On</button>
+    <button id="toggleBtn">Jeda</button>
+    <button id="resetBtn">Reset Sudut</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const pesanTeks = "Aku sebenarnya selalu punya banyak hal yang ingin kusampaikan tentang kamu, hanya saja terkadang aku bingung harus mulai dari mana. ada begitu banyak hal yang kusukai darimu, sampai rasanya tidak pernah cukup kalau hanya dijelaskan dengan beberapa kalimat.\n\nmenurutku, kamu adalah salah satu perempuan paling indah yang pernah kukenal. kamu cantik, bukan hanya dari apa yang terlihat, tetapi juga dari caramu berbicara, tertawa, bercerita, dan menjadi dirimu sendiri. ada banyak hal kecil tentangmu yang mungkin tidak kamu sadari, tetapi selalu berhasil membuatku semakin kagum. aku harap kamu tahu bahwa kamu begitu berharga, dan aku harap kamu tidak pernah merasa harus menjadi orang lain untuk pantas dicintai.\n\nsatu hal yang paling kusukai dari hubungan kita adalah bagaimana hal-hal sederhana bisa terasa begitu menyenangkan ketika melibatkanmu. aku suka mendengarkan ceritamu, membicarakan hal-hal tidak penting, saling bertukar candaan, bahkan sekadar menanyakan bagaimana hari kita masing-masing. meskipun kita belum bisa bertemu dan masih dipisahkan oleh jarak, aku tetap merasa nyaman mengenalmu sedekat ini. rasanya menyenangkan punya seseorang yang bisa menjadi bagian dari hari-hariku, seseorang yang selalu punya tempat dalam pikiranku.\n\ndan jujur saja, aku rasa aku sudah cukup bodoh kalau urusannya tentang kamu. bagaimana tidak? aku bisa merasa senang hanya karena sebuah pesan darimu, tersenyum sendiri membaca sesuatu yang kamu kirimkan, atau kembali mengagumimu untuk kesekian kalinya tanpa alasan yang benar-benar baru. aku bahkan terkadang tidak mengerti bagaimana seseorang bisa membuatku sebahagia ini hanya dengan menjadi dirinya sendiri. i guess i'm just that stupidly in love with you.\n\nhappy second monthsary, sayang.\n\ntidak terasa sudah dua bulan kita menjalani hubungan ini. mungkin bagi sebagian orang dua bulan bukanlah waktu yang lama, tetapi aku tetap bersyukur karena bisa melewatinya bersamamu. terima kasih sudah hadir dan menjadi bagian dari hari-hariku. terima kasih untuk setiap cerita, perhatian, waktu, dan hal-hal sederhana yang selama ini kita bagikan.\n\naku tahu hubungan kita masih memiliki banyak hal untuk dipelajari. kita masih punya banyak waktu untuk saling mengenal, memahami, dan bertumbuh bersama. aku berharap kita bisa terus menjaga apa yang sudah kita punya, saling mengerti ketika keadaan tidak selalu mudah, dan tidak pernah berhenti berusaha untuk satu sama lain.\n\naku ingin mengenal lebih banyak tentang kamu, mendengar lebih banyak ceritamu, melihat lebih banyak senyummu, dan merayakan lebih banyak bulan bersamamu. semoga suatu hari nanti, hal-hal yang selama ini hanya bisa kita bayangkan melalui layar bisa menjadi sesuatu yang benar-benar kita alami bersama.\n\nfor now, i just want you to know that i'm genuinely happy to have you in my life. aku sayang kamu, lebih dari yang terkadang bisa kuungkapkan lewat kata-kata.\n\nhappy two months, my favorite girl. i loveee uuu so much like stupid pipel aowkwk:3";
+    document.getElementById('noteBox').textContent = pesanTeks;
+
+    // Kontrol Musik
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    let musicEnabled = true;
+
+    function syncMusicButton() {
+      musicBtn.textContent = (!bgMusic.paused && musicEnabled) ? 'Musik: On' : 'Musik: Off';
+    }
+    async function tryPlayMusic() {
+      if (!musicEnabled) return;
+      try { await bgMusic.play(); } catch (e) {}
+      syncMusicButton();
+    }
+    tryPlayMusic();
+    const unlockOnce = () => {
+      if (musicEnabled && bgMusic.paused) tryPlayMusic();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce);
+    window.addEventListener('keydown', unlockOnce);
+    musicBtn.addEventListener('click', async () => {
+      if (bgMusic.paused) {
+        musicEnabled = true;
+        try { await bgMusic.play(); } catch (e) {}
+      } else {
+        musicEnabled = false;
+        bgMusic.pause();
+      }
+      syncMusicButton();
+    });
+
+    // Scene & Camera
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#020204');
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.45, 5.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 0.35, 0);
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    // PRNG deterministik & helper vektor
+    let seed = 9187;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const rnd = (a, b) => a + rand() * (b - a);
+    const norm = (v) => {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l];
+    };
+    const cross = (a, b) => [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0]
+    ];
+    const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+
+    const ptPos = [];
+    const ptCol = [];
+    const connPos = [];
+    const connCol = [];
+    const surfSamples = [];
+
+    function putPt(x, y, z, r, g, b) {
+      ptPos.push(x, y, z);
+      ptCol.push(r, g, b);
+    }
+    function putLine(a, b, colA, colB) {
+      connPos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      connCol.push(colA[0], colA[1], colA[2], colB[0], colB[1], colB[2]);
+    }
+
+    function makeBasis(dir) {
+      const ax = norm(dir);
+      const up = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const u = norm(cross(up, ax));
+      const v = norm(cross(ax, u));
+      return { ax, u, v };
+    }
+
+    // Batang hijau menyatu ke pangkal buket
+    function addStem(topPt, midPt, basePt, radius = 0.024) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(...topPt),
+        new THREE.Vector3(...midPt),
+        new THREE.Vector3(...basePt)
+      ]);
+      const segs = 80;
+      for (let i = 0; i < segs; i++) {
+        const t = i / segs;
+        const p = curve.getPoint(t);
+        for (let j = 0; j < 5; j++) {
+          const ang = rand() * Math.PI * 2;
+          const r = radius * rnd(0.3, 1.05);
+          putPt(
+            p.x + Math.cos(ang) * r,
+            p.y + rnd(-0.008, 0.008),
+            p.z + Math.sin(ang) * r,
+            0.15, rnd(0.42, 0.66), 0.13
+          );
+        }
+      }
+    }
+
+    // Kuncup hijau tegak & menggantung dengan aksen tepi pink
+    function addBud(center, dir, len = 0.72, hanging = false) {
+      const { ax, u, v } = makeBasis(dir);
+      const count = 1800;
+      for (let i = 0; i < count; i++) {
+        const t = rand();
+        const ang = rand() * Math.PI * 2;
+        const profile = hanging
+          ? Math.sin(Math.pow(t, 0.65) * Math.PI) * (0.45 + 0.65 * t)
+          : Math.sin(Math.pow(t, 0.85) * Math.PI);
+        const r = profile * 0.145 * len;
+        const px = center[0] + ax[0] * t * len + (u[0] * Math.cos(ang) + v[0] * Math.sin(ang)) * r;
+        const py = center[1] + ax[1] * t * len + (u[1] * Math.cos(ang) + v[1] * Math.sin(ang)) * r;
+        const pz = center[2] + ax[2] * t * len + (u[2] * Math.cos(ang) + v[2] * Math.sin(ang)) * r;
+
+        const rib = 0.75 + 0.25 * Math.cos(ang * 6);
+        const isPinkEdge = hanging && (Math.abs(Math.cos(ang)) > 0.78 || t > 0.78);
+        if (isPinkEdge) {
+          putPt(px, py, pz, 0.85 * rib, 0.22 * rib, 0.50 * rib);
+        } else {
+          putPt(px, py, pz, 0.48 * rib, 0.78 * rib, 0.22 * rib);
+        }
+      }
+    }
+
+    // Kelopak lili Stargazer persis seperti gambar referensi:
+    // pink-magenta pekat, pangkal kuning-hijau cerah, bintik maron, tepi putih berbulu halus + serabut keluar
+    function addLily(center, dir, L = 1.0, opts = {}) {
+      const n = opts.n || 12500;
+      const { ax, u, v } = makeBasis(dir);
+      const petals = 6;
+
+      for (let p = 0; p < petals; p++) {
+        const pAng = (p / petals) * Math.PI * 2 + (p % 2 ? 0.09 : 0);
+        const dirU = add(mul(u, Math.cos(pAng)), mul(v, Math.sin(pAng)));
+        const side = add(mul(u, -Math.sin(pAng)), mul(v, Math.cos(pAng)));
+        const perPetal = Math.floor(n / petals);
+
+        for (let i = 0; i < perPetal; i++) {
+          const s = Math.pow(rand(), 0.74);
+          const wNorm = rand() * 2 - 1;
+          const absW = Math.abs(wNorm);
+
+          const waveEdge = 1.0 + 0.06 * Math.sin(s * Math.PI * 5.0 + p);
+          const width = Math.sin(Math.pow(s, 0.76) * Math.PI) * 0.36 * L * waveEdge;
+          const w = wNorm * width;
+
+          const flare = (0.56 * s + 0.54 * s * s) * L;
+          const forward = (0.62 * s - 0.56 * Math.pow(s, 2.3)) * L;
+          const cup = 0.065 * (1 - wNorm * wNorm) * Math.sin(Math.PI * s) * L;
+
+          const px = center[0] + ax[0] * forward + dirU[0] * flare + side[0] * w + ax[0] * cup;
+          const py = center[1] + ax[1] * forward + dirU[1] * flare + side[1] * w + ax[1] * cup;
+          const pz = center[2] + ax[2] * forward + dirU[2] * flare + side[2] * w + ax[2] * cup;
+
+          if (i % 18 === 0) {
+            surfSamples.push([px, py, pz]);
+          }
+
+          let r, g, b;
+          const isWhiteMargin = absW > 0.81 || s > 0.90;
+
+          if (isWhiteMargin) {
+            const glow = rnd(0.86, 1.0);
+            r = glow;
+            g = glow * 0.92;
+            b = glow * 0.96;
+
+            if (rand() < 0.58) {
+              const fuzzLen = rnd(0.05, 0.18) * L;
+              const signW = wNorm >= 0 ? 1 : -1;
+              const fDir = add(
+                mul(side, signW * fuzzLen),
+                add(mul(dirU, rnd(-0.02, 0.05) * L), mul(ax, rnd(-0.04, 0.04) * L))
+              );
+              const fEnd = [px + fDir[0], py + fDir[1], pz + fDir[2]];
+              putLine([px, py, pz], fEnd, [0.98, 0.92, 0.96], [0.85, 0.82, 0.92]);
+            }
+          } else if (s < 0.38 && absW < 0.25) {
+            r = rnd(0.72, 0.92);
+            g = rnd(0.78, 0.95);
+            b = rnd(0.16, 0.28);
+          } else {
+            const speckle = s > 0.14 && s < 0.78 && absW < 0.72 && rand() < 0.13;
+            if (speckle) {
+              r = 0.26;
+              g = 0.015;
+              b = 0.07;
+            } else {
+              r = 0.82 + 0.18 * s - 0.12 * (1 - s);
+              g = 0.04 + 0.13 * absW;
+              b = 0.34 + 0.24 * s;
+            }
+          }
+
+          putPt(px, py, pz, r, g, b);
+        }
+      }
+
+      // Benang sari kuning-hijau & kepala sari jingga-cokelat
+      for (let s = 0; s < 6; s++) {
+        const sAng = (s / 6) * Math.PI * 2 + 0.35;
+        const sDir = add(mul(u, Math.cos(sAng)), mul(v, Math.sin(sAng)));
+        for (let i = 0; i < 48; i++) {
+          const t = i / 48;
+          const spread = 0.28 * t * L;
+          const fwd = 0.66 * t * L;
+          const px = center[0] + ax[0] * fwd + sDir[0] * spread;
+          const py = center[1] + ax[1] * fwd + sDir[1] * spread;
+          const pz = center[2] + ax[2] * fwd + sDir[2] * spread;
+          putPt(px, py, pz, 0.74, 0.88, 0.22);
+        }
+        const tip = [
+          center[0] + ax[0] * 0.66 * L + sDir[0] * 0.28 * L,
+          center[1] + ax[1] * 0.66 * L + sDir[1] * 0.28 * L,
+          center[2] + ax[2] * 0.66 * L + sDir[2] * 0.28 * L
+        ];
+        for (let k = 0; k < 55; k++) {
+          putPt(
+            tip[0] + rnd(-0.045, 0.045) * L,
+            tip[1] + rnd(-0.03, 0.03) * L,
+            tip[2] + rnd(-0.03, 0.03) * L,
+            0.84, 0.38, 0.08
+          );
+        }
+      }
+    }
+
+    // Buket penuh berisi banyak bunga lili mekar + kuncup di berbagai lapisan (depan, tengah, samping, belakang)
+    function buildFullBouquet() {
+      const root = [0.0, -1.75, -0.1];
+
+      const blooms = [
+        // Mahkota atas & depan utama
+        { c: [-0.66, 1.05, 0.28],  a: [-0.46, 0.32, 0.82], L: 1.02 },
+        { c: [0.66, 0.98, 0.26],   a: [0.46, 0.28, 0.84],  L: 1.02 },
+        { c: [0.0, 1.48, 0.14],    a: [0.0, 0.55, 0.83],   L: 1.06 },
+        // Baris tengah depan
+        { c: [-0.95, 0.22, 0.42],  a: [-0.58, 0.05, 0.81], L: 0.98 },
+        { c: [0.0, 0.35, 0.56],    a: [0.0, 0.12, 0.99],   L: 1.08 },
+        { c: [0.95, 0.22, 0.42],   a: [0.58, 0.05, 0.81],  L: 0.98 },
+        // Baris bawah buket
+        { c: [-0.62, -0.56, 0.34], a: [-0.36, -0.26, 0.89],L: 0.95 },
+        { c: [0.0, -0.45, 0.45],   a: [0.0, -0.18, 0.98],  L: 0.96 },
+        { c: [0.62, -0.56, 0.34],  a: [0.36, -0.26, 0.89], L: 0.95 },
+        // Lapisan belakang & samping agar buket penuh 360 derajat
+        { c: [-0.88, 0.72, -0.38], a: [-0.62, 0.25, -0.74],L: 0.94 },
+        { c: [0.88, 0.72, -0.38],  a: [0.62, 0.25, -0.74], L: 0.94 },
+        { c: [0.0, 0.82, -0.52],   a: [0.0, 0.35, -0.93],  L: 0.96 },
+        { c: [-0.72, -0.18, -0.42],a: [-0.52, -0.12, -0.84],L: 0.90 },
+        { c: [0.72, -0.18, -0.42], a: [0.52, -0.12, -0.84], L: 0.90 }
+      ];
+
+      const buds = [
+        { c: [0.32, 1.78, -0.18],  a: [0.18, 0.97, 0.14],  L: 0.74, hang: false },
+        { c: [-0.36, 1.74, -0.18], a: [-0.18, 0.97, 0.14], L: 0.72, hang: false },
+        { c: [0.96, -0.48, 0.16],  a: [0.18, -0.96, 0.20], L: 0.72, hang: true },
+        { c: [-0.96, -0.48, 0.16], a: [-0.18, -0.96, 0.20],L: 0.72, hang: true }
+      ];
+
+      for (const b of blooms) {
+        const ax = norm(b.a);
+        const back = [b.c[0] - ax[0] * 0.35, b.c[1] - ax[1] * 0.35, b.c[2] - ax[2] * 0.35];
+        addStem(b.c, back, root, 0.022);
+      }
+      for (const kd of buds) {
+        const ax = norm(kd.a);
+        const back = [kd.c[0] - ax[0] * 0.3, kd.c[1] - ax[1] * 0.3, kd.c[2] - ax[2] * 0.3];
+        addStem(kd.c, back, root, 0.018);
+        addBud(kd.c, kd.a, kd.L, kd.hang);
+      }
+
+      for (const b of blooms) {
+        addLily(b.c, b.a, b.L, { n: 12500 });
+      }
+
+      // Garis koneksi horizontal tipis di sela bunga
+      const bins = new Map();
+      const bh = 0.025;
+      surfSamples.forEach((p) => {
+        const k = Math.floor(p[1] / bh);
+        if (!bins.has(k)) bins.set(k, []);
+        bins.get(k).push(p);
+      });
+      let made = 0, guard = 0;
+      while (made < 4500 && guard++ < 130000) {
+        const a = surfSamples[Math.floor(rand() * surfSamples.length)];
+        const row = bins.get(Math.floor(a[1] / bh));
+        if (!row || row.length < 2) continue;
+        const b = row[Math.floor(rand() * row.length)];
+        const dx = Math.abs(a[0] - b[0]);
+        if (dx < 0.28 || dx > 1.55) continue;
+        const z = Math.min(a[2], b[2]) - rnd(0.08, 0.32);
+        const g = rnd(0.55, 0.9);
+        const col = [g, g * 0.94, g * 0.97];
+        putLine([a[0], a[1], z], [b[0], b[1], z], col, col);
+        made++;
+      }
+
+      const ptGeo = new THREE.BufferGeometry();
+      ptGeo.setAttribute('position', new THREE.Float32BufferAttribute(ptPos, 3));
+      ptGeo.setAttribute('color', new THREE.Float32BufferAttribute(ptCol, 3));
+      const ptMat = new THREE.PointsMaterial({
+        size: 0.022,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.94,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      rootGroup.add(new THREE.Points(ptGeo, ptMat));
+
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(connPos, 3));
+      lineGeo.setAttribute('color', new THREE.Float32BufferAttribute(connCol, 3));
+      const lineMat = new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.26,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      rootGroup.add(new THREE.LineSegments(lineGeo, lineMat));
+    }
+
+    buildFullBouquet();
+
+    // Tulisan "i love you lily" mengelilingi buket & berjalan memutar
+    const orbitRingGroup = new THREE.Group();
+    orbitRingGroup.position.set(0, 0.45, 0);
+    scene.add(orbitRingGroup);
+
+    function buatSpriteHuruf(char, isAccent = false) {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.font = 'italic bold 76px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isAccent ? '#ffffff' : '#ff9ed0';
+      ctx.shadowColor = '#ff2484';
+      ctx.shadowBlur = 20;
+      ctx.fillText(char, 80, 80);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: tex,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      sprite.scale.set(0.34, 0.34, 1);
+      return sprite;
+    }
+
+    const phrase = 'i love you lily   •   ';
+    const numLetters = 76;
+    const radiusOrbit = 2.28;
+
+    for (let i = 0; i < numLetters; i++) {
+      const ch = phrase[i % phrase.length];
+      if (ch === ' ') continue;
+      const t = i / numLetters;
+      const theta = t * Math.PI * 2;
+      const waveY = Math.sin(theta * 3) * 0.3 + (t - 0.5) * 0.45;
+      const sprite = buatSpriteHuruf(ch, i % 16 === 0);
+      sprite.position.set(
+        Math.cos(theta) * radiusOrbit,
+        waveY,
+        Math.sin(theta) * radiusOrbit
+      );
+      orbitRingGroup.add(sprite);
+    }
+
+    let isSpinning = true;
+    const toggleBtn = document.getElementById('toggleBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    toggleBtn.addEventListener('click', () => {
+      isSpinning = !isSpinning;
+      toggleBtn.textContent = isSpinning ? 'Jeda' : 'Putar';
+    });
+    resetBtn.addEventListener('click', () => {
+      rootGroup.rotation.y = 0;
+      orbitRingGroup.rotation.y = 0;
+      camera.position.set(0, 0.45, 5.6);
+      controls.target.set(0, 0.35, 0);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (isSpinning) {
+        rootGroup.rotation.y += 0.004;
+        orbitRingGroup.rotation.y += 0.012;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
